@@ -1,0 +1,76 @@
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Source Sans 3", "Noto Serif Devanagari", sans-serif; color: #241a3d; font-size: 10.6pt; line-height: 1.42; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body.hi { font-family: "Noto Serif Devanagari", "Source Sans 3", serif; font-size: 10.2pt; line-height: 1.5; }
+.page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; background: #fffaf0; }
+.page::before { content: ""; position: absolute; inset: 7mm; border: 0.6pt solid #c9a24a; pointer-events: none; }
+.body { position: absolute; top: 24mm; left: 15mm; right: 15mm; bottom: 16mm; }
+.hdr { position: absolute; top: 9mm; left: 15mm; right: 15mm; height: 11mm; display: flex; align-items: center; gap: 3mm; border-bottom: 0.8pt solid #c9a24a; font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; font-weight: 700; color: #2a1a5e; font-size: 13pt; letter-spacing: .5pt; }
+.hdr img { height: 9mm; }
+.hdr .hr { margin-left: auto; font-size: 10pt; font-weight: 600; color: #7a6a9a; }
+.ftr { position: absolute; bottom: 9mm; left: 15mm; right: 15mm; display: flex; justify-content: space-between; font-size: 8pt; color: #7a6a9a; border-top: 0.5pt solid #e4d3a3; padding-top: 1.5mm; }
+h1 { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; font-size: 23pt; color: #2a1a5e; margin: 0 0 1mm; line-height: 1.1; }
+.hi h1 { font-size: 20pt; }
+.sub { color: #a8812a; font-weight: 600; font-size: 10pt; margin-bottom: 4mm; letter-spacing: .3pt; }
+h3 { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; color: #2a1a5e; font-size: 13.5pt; margin: 0 0 1.5mm; }
+.hi h3 { font-size: 12pt; }
+p { margin: 0 0 2.2mm; }
+ul { margin: 0 0 2mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9.4pt; }
+.hi table { font-size: 9pt; }
+th { background: #2a1a5e; color: #f4e3b5; text-align: left; padding: 1.4mm 2mm; font-weight: 600; }
+td { padding: 1.2mm 2mm; border-bottom: 0.5pt solid #e8dcc0; vertical-align: top; }
+tr:nth-child(even) td { background: #fbf3e2; }
+.box { border: 0.8pt solid #d9c08a; border-left: 3pt solid #c9a24a; background: #fffdf7; padding: 3mm 4mm; margin-bottom: 3.5mm; border-radius: 1.5mm; }
+.box.ind { background: #2a1a5e; color: #f6ecd2; border-color: #c9a24a; } .box.ind h3 { color: #f0d58a; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.chartbox { text-align: center; } .chart { width: 100%; max-width: 82mm; }
+.chart .sg { font-size: 11px; fill: #a8812a; text-anchor: middle; font-family: "Source Sans 3"; }
+.chart .pl { font-size: 13px; fill: #2a1a5e; text-anchor: middle; font-weight: 700; font-family: "Source Sans 3", "Noto Serif Devanagari"; }
+.ctitle { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; font-weight: 700; color: #2a1a5e; font-size: 12pt; margin-top: 1mm; }
+.dot { display: inline-block; width: 3.2mm; height: 3.2mm; border-radius: 50%; vertical-align: -0.5mm; }
+.dot.g { background: #3f9a5a; } .dot.a { background: #e0a526; } .dot.r { background: #c4473a; }
+.note { font-size: 8.6pt; color: #6b5d84; font-style: italic; }
+.kv td:first-child { color: #6b5d84; width: 42%; }
+.loshu { border-collapse: collapse; margin: 0 auto 3mm; width: auto; }
+.loshu td { width: 17mm; height: 15mm; text-align: center; font-size: 15pt; font-weight: 700; color: #2a1a5e; border: 1pt solid #c9a24a; background: #fffdf7 !important; font-family: "Cormorant Garamond"; }
+.loshu td.miss { color: #c9b9a0; font-size: 9pt; font-weight: 400; }
+.tracker td { height: 7mm; border: 0.5pt solid #d9c08a; background: #fff !important; }
+.lines div { border-bottom: 0.5pt solid #d9c08a; height: 8mm; }
+.pill { display: inline-block; background: #f3e6c4; color: #2a1a5e; border-radius: 3mm; padding: .3mm 2.5mm; margin: 0 1mm 1mm 0; font-size: 9pt; font-weight: 600; }
+/* covers */
+.cover { background: radial-gradient(ellipse at 50% 35%, #3a2580 0%, #20104f 55%, #160a38 100%); color: #f4e3b5; }
+.cover::before { border-color: #c9a24a; inset: 6mm; border-width: 1pt; }
+.cover .seal { position: absolute; top: 18mm; left: 50%; transform: translateX(-50%); width: 112mm; }
+.cover .ttl { position: absolute; top: 172mm; width: 100%; text-align: center; }
+.cover .ttl .big { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; font-size: 44pt; font-weight: 700; color: #f0d58a; letter-spacing: 2pt; line-height: 1; }
+.cover .ttl .tag { font-size: 13pt; color: #e9d9ae; margin-top: 3mm; letter-spacing: .5pt; }
+.cover .client { position: absolute; top: 212mm; width: 100%; text-align: center; }
+.cover .client .nm { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; font-size: 22pt; color: #fff3d6; }
+.cover .client .dt { font-size: 10.5pt; color: #cbb98c; margin-top: 1mm; }
+.cover .contact { position: absolute; bottom: 16mm; width: 100%; text-align: center; }
+.cover .contact .by { font-family: "Great Vibes", cursive; font-size: 24pt; color: #f0d58a; }
+.cover .contact .ph { font-size: 12pt; letter-spacing: 1pt; color: #fff3d6; margin-top: 1mm; }
+.cover .orn { color: #c9a24a; letter-spacing: 4pt; }
+.back { background: #fffaf0; }
+.back .top { position: absolute; top: 0; left: 0; right: 0; height: 148.5mm; background: radial-gradient(ellipse at 50% 45%, #3a2580 0%, #1b0d45 100%); display: flex; align-items: center; justify-content: center; }
+.back .top img { height: 128mm; }
+.back .bot { position: absolute; top: 152mm; left: 15mm; right: 15mm; text-align: center; }
+.back .bot h2 { font-family: "Cormorant Garamond", "Noto Serif Devanagari", serif; color: #2a1a5e; font-size: 22pt; margin: 4mm 0 1mm; }
+.back .qrs { display: flex; justify-content: center; gap: 22mm; margin-top: 6mm; }
+.back .qrs div { text-align: center; } .back .qrs img { width: 48mm; border: 1.5pt solid #c9a24a; border-radius: 3mm; padding: 1.5mm; background: #fffaf0; }
+.back .qrs b { display: block; color: #2a1a5e; margin-top: 2mm; font-size: 11pt; } .back .qrs span { font-size: 9pt; color: #6b5d84; }
+.grid3 .chart { max-width: 56mm; }
+.grid3 .ctitle { font-size: 8.5pt; margin-top: 0; }
+table.cmp td, table.cmp th { font-size: 8pt; padding: 1.2mm 1.4mm; text-align: center; }
+table.cmp td:first-child { text-align: left; }
+
+table.tight td, table.tight th { padding: 1mm 1.6mm; font-size: 8.6pt; line-height: 1.3; }
+.hi table.tight td { font-size: 8.4pt; }
+table.road .why { color: #7a6a9a; font-size: 7.6pt; }
+.bar { display: inline-block; width: 18mm; height: 2.2mm; background: #efe4c6; border-radius: 1mm; vertical-align: middle; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a24a, #2a1a5e); border-radius: 1mm; }
+table.sav td { text-align: center; font-size: 8pt; padding: .8mm .5mm; }
+table.sav td.svh { background: #e3f1df; } table.sav td.svl { background: #f8e0dc; }

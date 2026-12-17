@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unlock code maker</title><meta name="robots" content="noindex">
+<style>body{font:16px system-ui;max-width:420px;margin:30px auto;padding:0 16px;background:#fffaf0;color:#241a3d}
+input,select,button{width:100%;padding:12px;font-size:17px;margin:6px 0 12px;border:1px solid #c9a24a;border-radius:9px;box-sizing:border-box}
+button{background:#2a1a5e;color:#f0d58a;font-weight:700}#out{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;color:#2a1a5e}</style></head>
+<body><h2>🔑 Unlock code maker</h2>
+<p>For Dhruv ji only. After a client pays, enter their mobile number and the report they paid for, then send them the code.</p>
+<label>Client mobile number</label><input id="m" type="tel" inputmode="numeric">
+<label>Report paid for</label><select id="k"><option value="bd">Bhagya Darpan</option><option value="qa">Prashna Uttar</option><option value="both">Both</option></select>
+<button onclick="go()">Make code</button><div id="out"></div><button id="wa" style="display:none;background:#1f7a45;color:#fff">Send on WhatsApp</button>
+<script src="config.js"></script><script>
+async function go(){const m=document.getElementById('m').value.replace(/\D/g,'').slice(-10);if(m.length!==10){alert('10-digit mobile');return}
+const k=document.getElementById('k').value;const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${BD_CONFIG.SECRET}|${m}|${k}`));
+const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const c=[...new Uint8Array(d)].slice(0,6).map(b=>A[b%32]).join('');document.getElementById('out').textContent=c;
+const w=document.getElementById('wa');w.style.display='block';w.onclick=()=>open(`https://wa.me/91${m}?text=${encodeURIComponent('🙏 Thank you for your payment. Your Bhagya Darpan unlock code is: '+c+' . Enter it in the app and tap Create my report.')}`)}
+</script></body></html>
