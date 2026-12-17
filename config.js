@@ -8,5 +8,10 @@ window.BD_CONFIG = {
   // Public key that checks unlock codes. Dhruv makes the key pair once in admin.html on his own phone
   // (the private key never leaves that phone) and sends this public key. Empty = no payment step (free trial).
   PUBLIC_KEY: "MYu8zYBXsXEy6QiOCSyZ6Chwh1X7X_MfitbxNZW-YMc.cKvlA0T12QNuv_yH2bTJclEGlYNHo_fr-bQxYupiS7g",
+  // Automatic payment (Razorpay). Key ID is public (starts with rzp_live_ or rzp_test_); the secret key
+  // goes ONLY into Cloudflare's settings. Empty = manual UPI + unlock code flow above.
+  RAZORPAY_KEY_ID: "",
+  // Where the payment API runs. Empty = same site (Cloudflare Pages). On GitHub Pages, put the pages.dev link here.
+  API_BASE: "",
   PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
 };

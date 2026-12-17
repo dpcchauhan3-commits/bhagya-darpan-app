@@ -120,11 +120,15 @@ footer a { color:var(--ind2); }
   <section class="card hide" id="paybox">
     <h2 data-t="payh"></h2>
     <div class="amt" id="amt"></div>
+    <div class="note hide" id="autopay" data-t="autonote"></div>
+    <div id="manual">
     <a class="btn2" id="upi" href="#" data-t="paybtn"></a>
     <a class="btn2 wa" id="wa" href="#" target="_blank" rel="noopener" data-t="wabtn"></a>
-    <label data-t="code"></label>
-    <textarea id="code" rows="3" style="width:100%;font-size:13px;padding:10px;border:1px solid #d9c08a;border-radius:9px" placeholder="Paste code"></textarea>
     <div class="note" data-t="paynote"></div>
+    </div>
+    <details id="codebox"><summary class="note" data-t="havecode"></summary>
+    <textarea id="code" rows="3" style="width:100%;font-size:13px;padding:10px;border:1px solid #d9c08a;border-radius:9px" placeholder="Paste code"></textarea>
+    </details>
   </section>
   <div id="loading" class="note"></div>
   <button class="btn" id="go" type="submit" data-t="go"></button>

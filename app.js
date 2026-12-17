@@ -34,7 +34,7 @@ const T = {
    remember:"मेरा विवरण इसी फ़ोन में याद रखें", s2:"2. रिपोर्ट चुनें", bd:"भाग्य दर्पण (पूरी रिपोर्ट)", qa:"प्रश्न उत्तर",
    repnote:"भाग्य दर्पण = लगभग 20 पृष्ठ की पूरी ज्योतिष-अंकशास्त्र पुस्तक। प्रश्न उत्तर = आपके चुने 4 प्रश्नों के उत्तर, समय-काल और उपाय सहित।",
    pickq:"अधिकतम 4 प्रश्न चुनें", replang:"रिपोर्ट की भाषा", code:"अनलॉक कोड",
-   payh:"3. शुल्क भुगतान", paybtn:"💳 UPI से भुगतान करें", wabtn:"📩 भुगतान का स्क्रीनशॉट WhatsApp पर भेजें",
+   payh:"3. शुल्क भुगतान", autonote:"'रिपोर्ट बनाएँ' दबाने पर सुरक्षित भुगतान (UPI / कार्ड / नेटबैंकिंग) खुलेगा। भुगतान होते ही रिपोर्ट अपने आप बनेगी।", havecode:"मेरे पास अनलॉक कोड है", e_pay:"भुगतान पूरा नहीं हुआ। कृपया फिर से प्रयास करें।", e_payv:"भुगतान मिला पर जाँच नहीं हो पाई। भुगतान की ID के साथ WhatsApp पर संपर्क करें: ", paying:"भुगतान की जाँच हो रही है…", paybtn:"💳 UPI से भुगतान करें", wabtn:"📩 भुगतान का स्क्रीनशॉट WhatsApp पर भेजें",
    paynote:"भुगतान के बाद स्क्रीनशॉट भेजें; ध्रुव जी आपको अनलॉक कोड भेजेंगे। कोड डालकर रिपोर्ट बनाएँ।",
    go:"✨ रिपोर्ट बनाएँ", making:"बन रही है…", open:"📄 खोलें और PDF सेव करें", privacy:"🔒 आपका विवरण किसी सर्वर पर नहीं जाता; रिपोर्ट आपके फ़ोन में ही बनती है।",
    e_place:"कृपया सूची से जन्म स्थान चुनें।", e_q:"प्रश्न उत्तर के लिए कम से कम 1 प्रश्न चुनें।", e_rep:"कम से कम एक रिपोर्ट और एक भाषा चुनें।",
@@ -48,7 +48,7 @@ const T = {
    remember:"Remember my details on this phone", s2:"2. Choose report", bd:"Bhagya Darpan (full report)", qa:"Prashna Uttar (Q&A)",
    repnote:"Bhagya Darpan = a ~20-page astrology and numerology book. Prashna Uttar = answers to up to 4 questions you pick, with timing and remedies.",
    pickq:"Pick up to 4 questions", replang:"Report language", code:"Unlock code",
-   payh:"3. Pay the fee", paybtn:"💳 Pay by UPI", wabtn:"📩 Send payment screenshot on WhatsApp",
+   payh:"3. Pay the fee", autonote:"When you tap 'Create report', a secure payment (UPI / card / netbanking) opens. Your report is made as soon as you pay.", havecode:"I have an unlock code", e_pay:"Payment was not completed. Please try again.", e_payv:"Payment received but could not be checked. Message us on WhatsApp with this payment ID: ", paying:"Checking your payment…", paybtn:"💳 Pay by UPI", wabtn:"📩 Send payment screenshot on WhatsApp",
    paynote:"After paying, send the screenshot; Dhruv ji will send you an unlock code. Enter it and create your report.",
    go:"✨ Create my report", making:"Creating…", open:"📄 Open & save PDF", privacy:"🔒 Your details never leave your phone; the report is made on this phone.",
    e_place:"Please pick your birth place from the list.", e_q:"Pick at least 1 question for Prashna Uttar.", e_rep:"Choose at least one report and one language.",
@@ -94,6 +94,7 @@ function renderPay() {
   const fee = C.FEES[kindKey()] || 0;
   $("amt").textContent = fee ? `₹ ${fee}` : "";
   const names = reps().map(r => T.en[r + "n"]).join(" + ");
+  $("manual").classList.toggle("hide", AUTO_PAY); $("autopay").classList.toggle("hide", !AUTO_PAY);
   $("upi").classList.toggle("hide", !(C.UPI_ID && fee));
   $("upi").href = `upi://pay?pa=${encodeURIComponent(C.UPI_ID)}&pn=${encodeURIComponent(C.UPI_NAME)}&am=${fee}&cu=INR&tn=${encodeURIComponent(names)}`;
   const msg = `Namaste Dhruv ji, I paid ₹${fee || ""} for ${names}. Name: ${$("name").value || ""}, Mobile: ${mobile10()}. Screenshot attached.`;
@@ -104,12 +105,48 @@ function renderPay() {
 // The app holds only the public key, so nobody can make codes from the app's code.
 const PAYMENT_ON = !!C.PUBLIC_KEY;
 const b64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "")), c => c.charCodeAt(0));
-async function codeOk(code, mob, kind) {
+async function codeOk(code, mob, kind, dob) {
+  if (!code || !code.trim()) return false;
+  for (const msg of [`${mob}|${kind}|${dob}`, `${mob}|${kind}`]) if (await sigOk(code, msg)) return true;
+  return false;
+}
+async function sigOk(code, msg) {
   try {
     const [x, y] = C.PUBLIC_KEY.split(".");
     const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(code.trim()), new TextEncoder().encode(`${mob}|${kind}`));
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(code.trim()), new TextEncoder().encode(msg));
   } catch (e) { return false; }
+}
+
+// ---- automatic payment: Razorpay checkout + our free Cloudflare function signs the unlock code ----
+const AUTO_PAY = PAYMENT_ON && !!C.RAZORPAY_KEY_ID;
+const API = (C.API_BASE || "").replace(/\/$/, "");
+const paidKey = (m, k, d) => `bd_paid_${m}_${k}_${d}`;
+function loadRzp() {
+  return window.Razorpay ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement("script"); s.src = "https://checkout.razorpay.com/v1/checkout.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+}
+async function post(path, body) {
+  const r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status); return j;
+}
+async function payNow(mob, kind, dob) {
+  await loadRzp();
+  const o = await post("/api/order", { mobile: mob, kind, dob });
+  const resp = await new Promise((ok, no) => {
+    const rz = new Razorpay({ key: o.key_id || C.RAZORPAY_KEY_ID, order_id: o.order_id, amount: o.amount, currency: "INR",
+      name: C.UPI_NAME || "Bhagya Darpan", description: reps().map(r => T.en[r + "n"]).join(" + "),
+      prefill: { contact: "+91" + mob, name: $("name").value.trim() }, theme: { color: "#2b2370" },
+      handler: ok, modal: { ondismiss: () => no(new Error("dismissed")) } });
+    rz.on("payment.failed", () => {}); // checkout shows its own retry screen
+    rz.open();
+  });
+  $("loading").textContent = T[L].paying;
+  try {
+    const v = await post("/api/verify", { order_id: resp.razorpay_order_id, payment_id: resp.razorpay_payment_id, signature: resp.razorpay_signature });
+    localStorage.setItem(paidKey(mob, kind, dob), v.code); return v.code;
+  } catch (e) { const er = new Error("verify"); er.pid = resp.razorpay_payment_id; throw er; }
+  finally { $("loading").textContent = ""; }
 }
 
 // ---- birth place search (free Open-Meteo geocoding, no key) ----
@@ -233,7 +270,17 @@ $("f").onsubmit = async (ev) => {
   if (!rs.length || !langs.length) { $("err").textContent = T[L].e_rep; return; }
   if (rs.includes("qa") && !qs.length) { $("err").textContent = T[L].e_q; return; }
   if (mobile10().length !== 10) { $("err").textContent = T[L].e_mob; return; }
-  if (PAYMENT_ON && !(await codeOk($("code").value, mobile10(), kindKey()))) { $("err").textContent = T[L].e_code; return; }
+  if (PAYMENT_ON) {
+    const mob = mobile10(), kind = kindKey(), dob = $("date").value;
+    let code = $("code").value.trim() || localStorage.getItem(paidKey(mob, kind, dob)) || "";
+    if (!(await codeOk(code, mob, kind, dob))) {
+      if (!AUTO_PAY || $("code").value.trim()) { $("err").textContent = T[L].e_code; return; }
+      $("go").disabled = true;
+      try { code = await payNow(mob, kind, dob); }
+      catch (e) { $("go").disabled = false; $("err").textContent = e.pid ? T[L].e_payv + e.pid : T[L].e_pay; return; }
+      if (!(await codeOk(code, mob, kind, dob))) { $("go").disabled = false; $("err").textContent = T[L].e_code; return; }
+    }
+  }
   saveLocal();
   const occ = OCC.find(o => o[0] === $("occupation").value) || OCC[7];
   const today = new Date().toISOString().slice(0, 10);
