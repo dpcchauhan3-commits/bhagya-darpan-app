@@ -7,6 +7,6 @@ window.BD_CONFIG = {
   FEES: { bd: 399, qa: 299, both: 599 }, // rupees
   // Public key that checks unlock codes. Dhruv makes the key pair once in admin.html on his own phone
   // (the private key never leaves that phone) and sends this public key. Empty = no payment step (free trial).
-  PUBLIC_KEY: "",
+  PUBLIC_KEY: "MYu8zYBXsXEy6QiOCSyZ6Chwh1X7X_MfitbxNZW-YMc.cKvlA0T12QNuv_yH2bTJclEGlYNHo_fr-bQxYupiS7g",
   PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
 };
