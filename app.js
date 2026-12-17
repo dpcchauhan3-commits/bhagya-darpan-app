@@ -89,8 +89,8 @@ document.querySelectorAll("input[name=rep]").forEach(i => i.addEventListener("ch
 
 // ---- payment ----
 function renderPay() {
-  $("paybox").classList.toggle("hide", !C.PAYMENT_ON);
-  if (!C.PAYMENT_ON) return;
+  $("paybox").classList.toggle("hide", !PAYMENT_ON);
+  if (!PAYMENT_ON) return;
   const fee = C.FEES[kindKey()] || 0;
   $("amt").textContent = fee ? `₹ ${fee}` : "";
   const names = reps().map(r => T.en[r + "n"]).join(" + ");
@@ -100,12 +100,17 @@ function renderPay() {
   $("wa").href = `https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 ["name", "mobile"].forEach(id => $(id).addEventListener("input", renderPay));
-async function unlockCode(mob, kind) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${C.SECRET}|${mob}|${kind}`));
-  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return [...new Uint8Array(d)].slice(0, 6).map(b => A[b % 32]).join("");
+// Unlock code = ECDSA P-256 signature of "mobile|kind" made with Dhruv's private key (only on his phone).
+// The app holds only the public key, so nobody can make codes from the app's code.
+const PAYMENT_ON = !!C.PUBLIC_KEY;
+const b64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "")), c => c.charCodeAt(0));
+async function codeOk(code, mob, kind) {
+  try {
+    const [x, y] = C.PUBLIC_KEY.split(".");
+    const key = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", x, y, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(code.trim()), new TextEncoder().encode(`${mob}|${kind}`));
+  } catch (e) { return false; }
 }
-window.unlockCode = unlockCode;
 
 // ---- birth place search (free Open-Meteo geocoding, no key) ----
 let tmr;
@@ -228,10 +233,7 @@ $("f").onsubmit = async (ev) => {
   if (!rs.length || !langs.length) { $("err").textContent = T[L].e_rep; return; }
   if (rs.includes("qa") && !qs.length) { $("err").textContent = T[L].e_q; return; }
   if (mobile10().length !== 10) { $("err").textContent = T[L].e_mob; return; }
-  if (C.PAYMENT_ON) {
-    const ok = await unlockCode(mobile10(), kindKey());
-    if ($("code").value.trim().toUpperCase() !== ok) { $("err").textContent = T[L].e_code; return; }
-  }
+  if (PAYMENT_ON && !(await codeOk($("code").value, mobile10(), kindKey()))) { $("err").textContent = T[L].e_code; return; }
   saveLocal();
   const occ = OCC.find(o => o[0] === $("occupation").value) || OCC[7];
   const today = new Date().toISOString().slice(0, 10);

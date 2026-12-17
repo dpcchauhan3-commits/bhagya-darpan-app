@@ -1,16 +1,60 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unlock code maker</title><meta name="robots" content="noindex">
-<style>body{font:16px system-ui;max-width:420px;margin:30px auto;padding:0 16px;background:#fffaf0;color:#241a3d}
-input,select,button{width:100%;padding:12px;font-size:17px;margin:6px 0 12px;border:1px solid #c9a24a;border-radius:9px;box-sizing:border-box}
-button{background:#2a1a5e;color:#f0d58a;font-weight:700}#out{font-size:34px;font-weight:800;letter-spacing:4px;text-align:center;color:#2a1a5e}</style></head>
+<style>body{font:16px system-ui;max-width:440px;margin:24px auto;padding:0 16px;background:#fffaf0;color:#241a3d}
+input,select,button,textarea{width:100%;padding:12px;font-size:16px;margin:6px 0 12px;border:1px solid #c9a24a;border-radius:9px;box-sizing:border-box}
+textarea{font-size:12px}button{background:#2a1a5e;color:#f0d58a;font-weight:700}.g{background:#1f7a45;color:#fff}
+.box{border:1px solid #e6d6ac;border-radius:10px;padding:12px 14px;margin:14px 0;background:#fff}small{color:#7a6a9a}</style></head>
 <body><h2>🔑 Unlock code maker</h2>
-<p>For Dhruv ji only. After a client pays, enter their mobile number and the report they paid for, then send them the code.</p>
-<label>Client mobile number</label><input id="m" type="tel" inputmode="numeric">
-<label>Report paid for</label><select id="k"><option value="bd">Bhagya Darpan</option><option value="qa">Prashna Uttar</option><option value="both">Both</option></select>
-<button onclick="go()">Make code</button><div id="out"></div><button id="wa" style="display:none;background:#1f7a45;color:#fff">Send on WhatsApp</button>
-<script src="config.js"></script><script>
-async function go(){const m=document.getElementById('m').value.replace(/\D/g,'').slice(-10);if(m.length!==10){alert('10-digit mobile');return}
-const k=document.getElementById('k').value;const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(`${BD_CONFIG.SECRET}|${m}|${k}`));
-const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const c=[...new Uint8Array(d)].slice(0,6).map(b=>A[b%32]).join('');document.getElementById('out').textContent=c;
-const w=document.getElementById('wa');w.style.display='block';w.onclick=()=>open(`https://wa.me/91${m}?text=${encodeURIComponent('🙏 Thank you for your payment. Your Bhagya Darpan unlock code is: '+c+' . Enter it in the app and tap Create my report.')}`)}
+<p><small>For Dhruv ji only. The secret key is made and kept only on this phone (in this browser). It is never uploaded anywhere.</small></p>
+
+<div class="box" id="setup">
+  <b>One-time setup</b>
+  <p><small>Tap once to make your key. Then send the <b>public key</b> (not secret) to Claude so the app can check your codes. Keep a copy of the backup text somewhere private, so you can restore the key on a new phone.</small></p>
+  <button onclick="makeKey()">Make my key</button>
+  <details><summary><small>Restore from backup</small></summary><textarea id="restore" rows="4" placeholder="Paste backup text"></textarea><button onclick="restore()">Restore</button></details>
+</div>
+<div class="box" id="keys" style="display:none">
+  <b>Public key</b> <small>(send this to Claude)</small><textarea id="pub" rows="3" readonly></textarea>
+  <details><summary><small>Backup text (PRIVATE, never share)</small></summary><textarea id="bak" rows="5" readonly></textarea></details>
+</div>
+
+<div class="box" id="maker" style="display:none">
+  <b>Make a code</b>
+  <label>Client mobile number</label><input id="m" type="tel" inputmode="numeric">
+  <label>Report paid for</label><select id="k"><option value="bd">Bhagya Darpan</option><option value="qa">Prashna Uttar</option><option value="both">Both</option></select>
+  <button onclick="go()">Make code</button>
+  <textarea id="out" rows="3" readonly></textarea>
+  <button id="wa" class="g" style="display:none">Send code on WhatsApp</button>
+</div>
+<script>
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ALG = { name: 'ECDSA', namedCurve: 'P-256' };
+function show() {
+  const j = JSON.parse(localStorage.getItem('bd_key') || 'null');
+  document.getElementById('setup').style.display = j ? 'none' : 'block';
+  document.getElementById('keys').style.display = document.getElementById('maker').style.display = j ? 'block' : 'none';
+  if (j) { document.getElementById('pub').value = j.x + '.' + j.y; document.getElementById('bak').value = JSON.stringify(j); }
+}
+async function makeKey() {
+  if (localStorage.getItem('bd_key') && !confirm('Replace existing key?')) return;
+  const k = await crypto.subtle.generateKey(ALG, true, ['sign', 'verify']);
+  const j = await crypto.subtle.exportKey('jwk', k.privateKey);
+  localStorage.setItem('bd_key', JSON.stringify({ kty: j.kty, crv: j.crv, x: j.x, y: j.y, d: j.d })); show();
+}
+function restore() {
+  try { const j = JSON.parse(document.getElementById('restore').value); if (!j.d) throw 0; localStorage.setItem('bd_key', JSON.stringify(j)); show(); }
+  catch (e) { alert('Backup text not valid'); }
+}
+async function go() {
+  const m = document.getElementById('m').value.replace(/\D/g, '').slice(-10);
+  if (m.length !== 10) { alert('Enter a 10-digit mobile number'); return; }
+  const kind = document.getElementById('k').value;
+  const j = JSON.parse(localStorage.getItem('bd_key'));
+  const key = await crypto.subtle.importKey('jwk', { ...j, ext: true }, ALG, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(`${m}|${kind}`));
+  const c = b64u(sig); document.getElementById('out').value = c;
+  const w = document.getElementById('wa'); w.style.display = 'block';
+  w.onclick = () => open(`https://wa.me/91${m}?text=${encodeURIComponent('🙏 Thank you for your payment. Copy this unlock code and paste it in the Bhagya Darpan app:\n\n' + c)}`);
+}
+show();
 </script></body></html>
