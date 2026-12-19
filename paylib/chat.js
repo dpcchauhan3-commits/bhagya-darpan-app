@@ -1,8 +1,8 @@
 // POST /api/chat {q, lang, facts, history} -> {answer}
-// Optional AI mode for Ankmitra. Uses Cloudflare Workers AI through the Pages "AI" binding (free daily allowance,
-// no API key, no monthly cost). Turn on: Cloudflare Pages > Settings > Functions > Bindings > add Workers AI as "AI",
+// Optional AI mode for Ankmitra. Uses Cloudflare Workers AI through the Worker "AI" binding (free daily allowance,
+// no API key, no monthly cost). Turn on: add "ai": { "binding": "AI" } to wrangler.jsonc (or Worker Settings > Bindings > Workers AI as "AI"),
 // then set AI_CHAT: true in config.js. If the daily free allowance runs out, the app falls back to its own rules.
-import { json, preflight } from "../../paylib/shared.js";
+import { json, preflight } from "./shared.js";
 
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {

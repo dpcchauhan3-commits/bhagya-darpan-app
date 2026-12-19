@@ -1,6 +1,5 @@
 .git
 .git/**
-functions
 paylib
 worker.js
 wrangler.jsonc

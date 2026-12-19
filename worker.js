@@ -1,9 +1,10 @@
 // Cloudflare Worker entry (Workers + static assets). Serves the app's files and the payment API.
-// Same handlers as the Pages Functions in functions/api/, so either Cloudflare setup works.
-import * as order from "./functions/api/order.js";
-import * as verify from "./functions/api/verify.js";
+// Handlers live in paylib/.
+import * as order from "./paylib/order.js";
+import * as verify from "./paylib/verify.js";
+import * as chat from "./paylib/chat.js";
 
-const API = { "/api/order": order, "/api/verify": verify };
+const API = { "/api/order": order, "/api/verify": verify, "/api/chat": chat };
 
 export default {
   async fetch(request, env) {

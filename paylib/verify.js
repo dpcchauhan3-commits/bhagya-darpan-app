@@ -1,7 +1,7 @@
 // POST /api/verify {order_id, payment_id, signature} -> checks Razorpay's signature with the
 // secret key, reads the order's own notes (so the client can't change mobile/kind), and returns
 // a signed unlock code for "mobile|kind|dob".
-import { FEES, json, preflight, rzpAuth, hmacHex, signCode } from "../../paylib/shared.js";
+import { FEES, json, preflight, rzpAuth, hmacHex, signCode } from "./shared.js";
 
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {

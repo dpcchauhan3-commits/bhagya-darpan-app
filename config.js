@@ -14,7 +14,7 @@ window.BD_CONFIG = {
   // Where the payment API runs. Empty = same site (Cloudflare Pages). On GitHub Pages, put the pages.dev link here.
   API_BASE: "",
   // Ankmitra chat bot: false = free built-in answers on the phone (default). true = questions the built-in rules
-  // can't answer also go to Cloudflare Workers AI (free daily allowance) via functions/api/chat.js; needs API_BASE on GitHub Pages.
+  // can't answer also go to Cloudflare Workers AI (free daily allowance) via paylib/chat.js (worker.js); needs API_BASE on GitHub Pages.
   AI_CHAT: false,
   PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
 };
