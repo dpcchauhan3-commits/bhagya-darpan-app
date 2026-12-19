@@ -15,7 +15,7 @@ textarea{font-size:12px}button{background:#2a1a5e;color:#f0d58a;font-weight:700}
 </div>
 <div class="box" id="keys" style="display:none">
   <b>Public key</b> <small>(send this to Claude)</small><textarea id="pub" rows="3" readonly></textarea>
-  <details><summary><small>Backup text (PRIVATE, never share)</small></summary><textarea id="bak" rows="5" readonly></textarea></details>
+  <details><summary><small>Backup text (PRIVATE, never share)</small></summary><textarea id="bak" rows="5" readonly></textarea><button onclick="navigator.clipboard.writeText(document.getElementById('bak').value).then(()=>this.textContent='Copied ✓')">Copy backup text</button></details>
 </div>
 
 <div class="box" id="maker" style="display:none">

@@ -1,5 +1,5 @@
 // POST /api/order {mobile, kind, dob} -> creates a Razorpay order for the fixed fee.
-import { FEES, json, preflight, rzpAuth, okMobile, okDob } from "../../paylib/shared.js";
+import { FEES, json, preflight, rzpAuth, okMobile, okDob } from "./shared.js";
 
 export const onRequestOptions = preflight;
 export async function onRequestPost({ request, env }) {

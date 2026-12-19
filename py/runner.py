@@ -54,3 +54,27 @@ def make(client_json, kind, lang, questions_json="[]", today=None):
         for f in os.listdir(ENGINE + "/out"):   # leave no client data behind
             os.unlink(os.path.join(ENGINE, "out", f))
     return html
+
+
+def summary(client_json, lang, fees_json="{}"):
+    """Free 3-page summary + Ankmitra facts. Returns JSON {"html": ..., "facts": {...}}."""
+    os.makedirs(ENGINE + "/out", exist_ok=True)
+    cl = json.loads(client_json)
+    cl["slug"] = "client"
+    cj = ENGINE + "/out/client.json"
+    json.dump(cl, open(cj, "w"), ensure_ascii=False)
+    ff = ENGINE + "/out/fees.json"
+    json.dump(json.loads(fees_json or "{}"), open(ff, "w"))
+    for m in [m for m in sys.modules if m == "engine" or m.startswith("engine.")]:
+        sys.modules.pop(m)
+    out = io.StringIO()
+    try:
+        sys.argv = ["summary_build.py", cj, lang, ff]
+        with contextlib.redirect_stdout(out):
+            runpy.run_path(ENGINE + "/summary_build.py", run_name="__main__")
+        html = open(f"{ENGINE}/out/SUM_client_{lang}.html", encoding="utf-8").read()
+        facts = json.load(open(f"{ENGINE}/out/BOT_client_{lang}.json", encoding="utf-8"))
+    finally:
+        for f in os.listdir(ENGINE + "/out"):
+            os.unlink(os.path.join(ENGINE, "out", f))
+    return json.dumps({"html": html, "facts": facts}, ensure_ascii=False)

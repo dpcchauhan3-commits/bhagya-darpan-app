@@ -10,8 +10,11 @@ window.BD_CONFIG = {
   PUBLIC_KEY: "MYu8zYBXsXEy6QiOCSyZ6Chwh1X7X_MfitbxNZW-YMc.cKvlA0T12QNuv_yH2bTJclEGlYNHo_fr-bQxYupiS7g",
   // Automatic payment (Razorpay). Key ID is public (starts with rzp_live_ or rzp_test_); the secret key
   // goes ONLY into Cloudflare's settings. Empty = manual UPI + unlock code flow above.
-  RAZORPAY_KEY_ID: "",
+  RAZORPAY_KEY_ID: "rzp_live_UDrmNGhmzSniyJ",
   // Where the payment API runs. Empty = same site (Cloudflare Pages). On GitHub Pages, put the pages.dev link here.
-  API_BASE: "",
+  API_BASE: "https://bhagya-darpan-app.dpc-chauhan3.workers.dev",
+  // Ankmitra chat bot: false = free built-in answers on the phone (default). true = questions the built-in rules
+  // can't answer also go to Cloudflare Workers AI (free daily allowance) via paylib/chat.js (worker.js); needs API_BASE on GitHub Pages.
+  AI_CHAT: false,
   PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
 };

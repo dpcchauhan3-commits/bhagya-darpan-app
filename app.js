@@ -119,7 +119,8 @@ async function sigOk(code, msg) {
 }
 
 // ---- automatic payment: Razorpay checkout + our free Cloudflare function signs the unlock code ----
-const AUTO_PAY = PAYMENT_ON && !!C.RAZORPAY_KEY_ID;
+// Auto pay needs the payment API: same site on Cloudflare Pages, or API_BASE when opened from GitHub Pages.
+const AUTO_PAY = PAYMENT_ON && !!C.RAZORPAY_KEY_ID && (!!C.API_BASE || !location.hostname.endsWith("github.io"));
 const API = (C.API_BASE || "").replace(/\/$/, "");
 const paidKey = (m, k, d) => `bd_paid_${m}_${k}_${d}`;
 function loadRzp() {
