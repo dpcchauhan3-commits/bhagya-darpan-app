@@ -9,7 +9,7 @@ our free Cloudflare function checks the payment and signs an unlock code → the
 
 Setup (one time, by Dhruv):
 1. Razorpay: sign up, finish KYC (PAN + bank account). Settings → API Keys → Generate Live Key. Keep the secret private.
-2. Cloudflare (free): Workers & Pages → Create → Pages → Connect to Git → pick this repo.
+2. Cloudflare (free): Workers & Pages → Create → connect this repo. Works as a Worker (wrangler.jsonc + worker.js, deploy command `npx wrangler deploy`) or as Pages (functions/).
    Build command: (leave empty). Build output directory: `/`. Deploy.
 3. In that Cloudflare project → Settings → Variables and Secrets, add as **Secret**:
    `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `SIGNING_KEY` (the backup text from admin.html). Then redeploy.

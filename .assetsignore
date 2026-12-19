@@ -1,0 +1,8 @@
+.git
+.git/**
+functions
+paylib
+worker.js
+wrangler.jsonc
+.wrangler
+node_modules
