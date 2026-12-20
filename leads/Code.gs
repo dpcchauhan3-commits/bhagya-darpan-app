@@ -4,7 +4,6 @@
  * Deploy > New deployment > Web app (Execute as: Me, Who has access: Anyone) and copy the /exec link
  * into Cloudflare as the secret LEAD_HOOK. Free; runs in Dhruv's own Google account.
  */
-var SHEET = 'Leads';
 var HEAD = ['Time (IST)', 'Source', 'Name', 'Mobile', 'Email', 'DOB', 'Birth time', 'Place', 'Gender', 'Report',
             'Amount (Rs)', 'Payment ID', 'Order ID', 'Lang', 'Details', 'Page', 'WhatsApp', 'Status', 'Follow-up notes'];
 // Email alert for these sources. Remove one from the list to stop its emails (rows are still saved).
@@ -41,18 +40,19 @@ function doPost(e) {
 
 function doGet() { return out_({ ok: true, service: 'bhagya-darpan-leads' }); }
 
-// Run once from the editor (select "setup", press Run) to create the sheet, header and Status dropdown.
-function setup() { sheet_(); }
+// Run once from the editor (select "setup", press Run): header style, frozen row and Status dropdown.
+function setup() {
+  var sh = sheet_();
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#2B1660').setFontColor('#FBEBC0');
+  var rule = SpreadsheetApp.newDataValidation().requireValueInList(['New', 'Contacted', 'Interested', 'Paid', 'Report sent', 'Not interested'], true).build();
+  sh.getRange(2, HEAD.indexOf('Status') + 1, 2000, 1).setDataValidation(rule);
+}
 
+// Leads go on the first tab of this spreadsheet.
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(HEAD); sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#2B1660').setFontColor('#FBEBC0');
-    var rule = SpreadsheetApp.newDataValidation().requireValueInList(['New', 'Contacted', 'Interested', 'Paid', 'Report sent', 'Not interested'], true).build();
-    sh.getRange(2, HEAD.indexOf('Status') + 1, 1000, 1).setDataValidation(rule);
-  }
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  if (sh.getLastRow() === 0) sh.appendRow(HEAD);
   return sh;
 }
 
