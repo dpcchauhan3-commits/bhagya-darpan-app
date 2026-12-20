@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers config: static app files + payment API (worker.js).
-  // Secrets (set in the Cloudflare dashboard, never here): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SIGNING_KEY
+  // Secrets (set in the Cloudflare dashboard, never here): RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SIGNING_KEY, LEAD_HOOK
   "name": "bhagya-darpan-app",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",

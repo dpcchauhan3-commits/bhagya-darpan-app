@@ -1,6 +1,7 @@
 // Shared helpers for the payment API (Cloudflare Pages Functions, free plan).
 // Secrets live only in Cloudflare's environment variables, never in this public repo:
-//   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SIGNING_KEY (the backup text from admin.html)
+//   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, SIGNING_KEY (the backup text from admin.html),
+//   LEAD_HOOK (optional: the Google Sheet Apps Script web-app link that stores leads, see leads/README.md)
 export const FEES = { bd: 399, qa: 299, both: 599 }; // rupees — must match config.js
 
 const CORS = {

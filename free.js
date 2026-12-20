@@ -57,6 +57,7 @@
     const langs = [...document.querySelectorAll("input[name=rl]:checked")].map(i => i.value);
     if (!langs.length) langs.push(L);
     $("fbtn").disabled = true;
+    window.bdLead && bdLead({ source: "free_summary", name: cl.name, mobile: cl.mobile, dob: cl.date, time: cl.time, place: cl.place, gender: cl.gender });
     try {
       const py = await engine();
       const fn = py.globals.get("runner").summary;
