@@ -16,5 +16,8 @@ window.BD_CONFIG = {
   // Ankmitra chat bot: false = free built-in answers on the phone (default). true = questions the built-in rules
   // can't answer also go to Cloudflare Workers AI (free daily allowance) via paylib/chat.js (worker.js); needs API_BASE on GitHub Pages.
   AI_CHAT: false,
+  // Leads: name, mobile and birth details of people who use the app go to Dhruv's Google Sheet via API_BASE/api/lead
+  // (Cloudflare secret LEAD_HOOK). false = send nothing.
+  LEADS: true,
   PYODIDE: "https://cdn.jsdelivr.net/pyodide/v0.27.2/full/",
 };

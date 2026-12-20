@@ -36,7 +36,7 @@ const T = {
    pickq:"अधिकतम 4 प्रश्न चुनें", replang:"रिपोर्ट की भाषा", code:"अनलॉक कोड",
    payh:"3. शुल्क भुगतान", autonote:"'रिपोर्ट बनाएँ' दबाने पर सुरक्षित भुगतान (UPI / कार्ड / नेटबैंकिंग) खुलेगा। भुगतान होते ही रिपोर्ट अपने आप बनेगी।", havecode:"मेरे पास अनलॉक कोड है", e_pay:"भुगतान पूरा नहीं हुआ। कृपया फिर से प्रयास करें।", e_payv:"भुगतान मिला पर जाँच नहीं हो पाई। भुगतान की ID के साथ WhatsApp पर संपर्क करें: ", paying:"भुगतान की जाँच हो रही है…", paybtn:"💳 UPI से भुगतान करें", wabtn:"📩 भुगतान का स्क्रीनशॉट WhatsApp पर भेजें",
    paynote:"भुगतान के बाद स्क्रीनशॉट भेजें; ध्रुव जी आपको अनलॉक कोड भेजेंगे। कोड डालकर रिपोर्ट बनाएँ।",
-   go:"✨ रिपोर्ट बनाएँ", making:"बन रही है…", open:"📄 खोलें और PDF सेव करें", privacy:"🔒 आपका विवरण किसी सर्वर पर नहीं जाता; रिपोर्ट आपके फ़ोन में ही बनती है।",
+   go:"✨ रिपोर्ट बनाएँ", making:"बन रही है…", open:"📄 खोलें और PDF सेव करें", privacy:"🔒 रिपोर्ट आपके फ़ोन में ही बनती है। आपका नाम, मोबाइल और जन्म विवरण केवल ध्रुव जी के पास सुरक्षित रहता है ताकि वे आपकी सहायता कर सकें; किसी और को नहीं दिया जाता।",
    e_place:"कृपया सूची से जन्म स्थान चुनें।", e_q:"प्रश्न उत्तर के लिए कम से कम 1 प्रश्न चुनें।", e_rep:"कम से कम एक रिपोर्ट और एक भाषा चुनें।",
    e_mob:"कृपया 10 अंकों का मोबाइल नंबर लिखें।", e_code:"अनलॉक कोड गलत है। भुगतान के बाद ध्रुव जी से कोड लें।", e_gen:"रिपोर्ट नहीं बन पाई। कृपया फिर से प्रयास करें।",
    loading:"रिपोर्ट इंजन लोड हो रहा है (पहली बार लगभग 1 मिनट)…", loaded:"✓ रिपोर्ट इंजन तैयार", nores:"कोई स्थान नहीं मिला",
@@ -50,7 +50,7 @@ const T = {
    pickq:"Pick up to 4 questions", replang:"Report language", code:"Unlock code",
    payh:"3. Pay the fee", autonote:"When you tap 'Create report', a secure payment (UPI / card / netbanking) opens. Your report is made as soon as you pay.", havecode:"I have an unlock code", e_pay:"Payment was not completed. Please try again.", e_payv:"Payment received but could not be checked. Message us on WhatsApp with this payment ID: ", paying:"Checking your payment…", paybtn:"💳 Pay by UPI", wabtn:"📩 Send payment screenshot on WhatsApp",
    paynote:"After paying, send the screenshot; Dhruv ji will send you an unlock code. Enter it and create your report.",
-   go:"✨ Create my report", making:"Creating…", open:"📄 Open & save PDF", privacy:"🔒 Your details never leave your phone; the report is made on this phone.",
+   go:"✨ Create my report", making:"Creating…", open:"📄 Open & save PDF", privacy:"🔒 The report is made on this phone. Your name, mobile and birth details are kept only by Dhruv so he can help you; never shared or sold.",
    e_place:"Please pick your birth place from the list.", e_q:"Pick at least 1 question for Prashna Uttar.", e_rep:"Choose at least one report and one language.",
    e_mob:"Please enter a 10-digit mobile number.", e_code:"Wrong unlock code. Get your code from Dhruv ji after paying.", e_gen:"Could not create the report. Please try again.",
    loading:"Loading the report engine (about 1 minute the first time)…", loaded:"✓ Report engine ready", nores:"No place found",
@@ -133,7 +133,7 @@ async function post(path, body) {
 }
 async function payNow(mob, kind, dob) {
   await loadRzp();
-  const o = await post("/api/order", { mobile: mob, kind, dob });
+  const o = await post("/api/order", { mobile: mob, kind, dob, name: $("name").value.trim(), place: PLACE ? PLACE.place : "" });
   const resp = await new Promise((ok, no) => {
     const rz = new Razorpay({ key: o.key_id || C.RAZORPAY_KEY_ID, order_id: o.order_id, amount: o.amount, currency: "INR",
       name: C.UPI_NAME || "Bhagya Darpan", description: reps().map(r => T.en[r + "n"]).join(" + "),
@@ -277,6 +277,8 @@ $("f").onsubmit = async (ev) => {
     if (!(await codeOk(code, mob, kind, dob))) {
       if (!AUTO_PAY || $("code").value.trim()) { $("err").textContent = T[L].e_code; return; }
       $("go").disabled = true;
+      window.bdLead && bdLead({ source: "checkout", name: $("name").value.trim(), mobile: mob, dob, time: $("time").value,
+        place: PLACE ? PLACE.place : "", kind, amount: C.FEES[kind] });
       try { code = await payNow(mob, kind, dob); }
       catch (e) { $("go").disabled = false; $("err").textContent = e.pid ? T[L].e_payv + e.pid : T[L].e_pay; return; }
       if (!(await codeOk(code, mob, kind, dob))) { $("go").disabled = false; $("err").textContent = T[L].e_code; return; }
@@ -292,6 +294,8 @@ $("f").onsubmit = async (ev) => {
     place: PLACE.place, place_hi: PLACE.place_hi || PLACE.place, gender: document.querySelector("input[name=gender]:checked").value,
     mobile: mobile10(), name_num: name, report_date: today, ...(occ[1] ? { occupation: occ[1], occupation_hi: occ[2] } : {}), ...(age < 12 ? { child: true } : {}) };
   const qlist = QUESTIONS.filter(q => qs.includes(q.id)).slice(0, 4).map(q => ({ q: q.en, q_hi: q.hi, topic: q.topic, ...(["marriage", "children"].includes(q.id) ? { years: 7 } : {}) }));
+  window.bdLead && bdLead({ source: "report", name, mobile: cl.mobile, dob: cl.date, time: cl.time, place: cl.place, gender: cl.gender,
+    kind: kindKey(), message: qlist.map(q => q.q).join(" | ") });
   $("go").disabled = true; const res = $("results"); res.innerHTML = "";
   try {
     const py = await loadEngine();

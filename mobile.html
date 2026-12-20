@@ -86,13 +86,14 @@ footer a { color:var(--cop); }
   <a href="https://www.instagram.com/divine__aura23" target="_blank" rel="noopener">Instagram</a>
 </footer>
 <script src="config.js"></script>
+<script src="lead.js"></script>
 <script src="mobile.js"></script>
 <script>
 const T = {
  hi: { back:"← ऐप", title:"मोबाइल अंक ज्योतिष", tag:"क्या आपका मोबाइल नंबर आपके लिए शुभ है?", free:"बिल्कुल मुफ़्त", s1:"अपनी जन्म तिथि और मोबाइल नंबर लिखें",
    dob:"जन्म तिथि", mobile:"10 अंकों का मोबाइल नंबर", hint:"+91 न जोड़ें; केवल 10 अंक गिने जाते हैं। जन्म समय की ज़रूरत नहीं।", go:"🔢 नंबर जाँचें",
    e_dob:"कृपया जन्म तिथि चुनें।", e_mob:"कृपया पूरा 10 अंकों का मोबाइल नंबर लिखें।",
-   privacy:"🔒 आपका विवरण किसी सर्वर पर नहीं जाता; जाँच आपके फ़ोन में ही होती है। अंकशास्त्र पारंपरिक मार्गदर्शन है, गारंटी नहीं।",
+   privacy:"🔒 जाँच आपके फ़ोन में ही होती है। आपका मोबाइल और जन्म तिथि केवल ध्रुव जी के पास सुरक्षित रहते हैं ताकि वे आपकी सहायता कर सकें। अंकशास्त्र पारंपरिक मार्गदर्शन है, गारंटी नहीं।",
    res:"आपका परिणाम", G:"शुभ – आपके लिए उपयुक्त", A:"ठीक-ठाक – स्वीकार्य, पर आदर्श नहीं", R:"उपयुक्त नहीं – बदलने पर विचार करें",
    yours:"आपके अंक", moolank:"मूलांक", bhagyank:"भाग्यांक", total:"अंकों का योग", why:"क्यों? (कारण)",
    ideal:"आपके लिए सबसे शुभ योग (10 अंकों का कुल जोड़)", idealt:"उदाहरण कुल जोड़:", avoidh:"इन योग/अंकों से बचें", avoidt:"4 और 8 (राहु, शनि) सामान्यतः देरी देते हैं; 0 कम से कम रखें।",
@@ -104,7 +105,7 @@ const T = {
  en: { back:"← App", title:"Mobile Numerology", tag:"Is your mobile number lucky for you?", free:"100% FREE", s1:"Enter your date of birth and mobile number",
    dob:"Date of birth", mobile:"10-digit mobile number", hint:"Leave out +91; only the 10 digits count. Birth time is not needed.", go:"🔢 Check my number",
    e_dob:"Please pick your date of birth.", e_mob:"Please enter the full 10-digit mobile number.",
-   privacy:"🔒 Your details never leave this phone. Numerology is traditional guidance, not a guarantee.",
+   privacy:"🔒 The check runs on this phone. Your mobile and date of birth are kept only by Dhruv so he can help you; never shared or sold. Numerology is traditional guidance, not a guarantee.",
    res:"Your result", G:"Lucky – suitable for you", A:"Average – acceptable, not ideal", R:"Not suitable – consider changing",
    yours:"Your numbers", moolank:"Moolank", bhagyank:"Bhagyank", total:"Digit total", why:"Why? (reasons)",
    ideal:"Best totals for you (sum of all 10 digits)", idealt:"Example totals:", avoidh:"Avoid these totals / digits", avoidt:"4 and 8 (Rahu, Saturn) usually bring delays; keep zeros to a minimum.",
@@ -174,6 +175,8 @@ $("f").onsubmit = e => {
   if (!d) return $("err").textContent = T[L].e_dob;
   if (!/^[6-9]\d{9}$/.test(m)) return $("err").textContent = T[L].e_mob;
   last = M.analyse(d, m); render(last);
+  let nm = ""; try { nm = (JSON.parse(localStorage.getItem("me") || "null") || {}).name || ""; } catch (e) {}
+  window.bdLead && bdLead({ source: "mobile_check", name: nm, mobile: m, dob: d, message: "score " + last.score + "/100 (" + ({ G: "good", A: "average", R: "weak" }[last.verdict] || "") + ")" });
   $("out").scrollIntoView({ behavior: "smooth" });
 };
 paint();
