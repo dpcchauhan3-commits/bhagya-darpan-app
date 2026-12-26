@@ -37,7 +37,7 @@
       tz: tzHours(pl.timezone, $("date").value, $("time").value), lat: pl.lat, lon: pl.lon,
       place: pl.place, place_hi: pl.place_hi || pl.place, gender: document.querySelector("input[name=gender]:checked").value,
       mobile: mobile10(), name_num: name, report_date: new Date().toISOString().slice(0, 10),
-      ...(occ[1] ? { occupation: occ[1], occupation_hi: occ[2] } : {}), ...(age < 12 ? { child: true } : {}) };
+      ...(occ[1] ? { occupation: occ[1], occupation_hi: occ[2] } : {}), ...($("concern").value ? { concern: $("concern").value } : {}), ...(age < 12 ? { child: true } : {}) };
   }
   let extraDone = null;
   async function engine() {

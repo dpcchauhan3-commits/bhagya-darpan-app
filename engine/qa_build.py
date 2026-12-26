@@ -14,6 +14,7 @@ from engine.astro import Chart, vargas, PLANETS, nakshatra
 from engine.engine import Engine, rel
 from engine.rules_data import *
 from engine.knowledge import *
+from engine.upay import NAAM, CONCERN, plan_html
 
 QF = json.load(open(sys.argv[1])); LANG = sys.argv[2]
 CL = json.load(open(os.path.join("/tmp/bd", QF["client"])))
@@ -286,13 +287,10 @@ def analyse(key, years=None, nwin=2):
 
     # 7. remedy: weakest of main-house lord and karaka
     rp = min({lord, kp_}, key=pstrength)
-    rem = [t(f"{P(rp)} mantra: <b>{MANTRA[rp]}</b> – 108 times every {DAY[rp][0]} (full anushthan {JAPA[rp]:,}).",
-             f"{P(rp)} मंत्र: <b>{MANTRA[rp]}</b> – हर {DAY[rp][1]} 108 बार (पूर्ण अनुष्ठान {JAPA[rp]:,})।"),
-           t(f"{DEITY[rp][0]}; donate {DONATE[rp][0]} on {DAY[rp][0]}.", f"{DEITY[rp][1]}; {DAY[rp][1]} को {DONATE[rp][1]} का दान।"),
+    weekly, step = CONCERN[key][3:]
+    rem = [t(f"{P(rp)} mantra <b>{NAAM[rp]}</b> – 108 times on {DAY[rp][0]}; donate {DONATE[rp][0]}.", f"{P(rp)} मंत्र <b>{NAAM[rp]}</b> – {DAY[rp][1]} को 108 बार; {DONATE[rp][1]} का दान।"),
+           t(f"{weekly[0]}. <b>Practical step:</b> {step[0]}", f"{weekly[1]}। <b>व्यावहारिक कदम:</b> {step[1]}"),
            t(f"Switch words (chant / write 21×): {SWITCH[T['sw']]}", f"स्विच वर्ड (21 बार जपें / लिखें): {SWITCH[T['sw']]}")]
-    if key == "debt":
-        rem.append(t("Rin Mochan Mangal Stotra on Tuesdays; repay even a small amount of a loan on a Tuesday, and avoid taking new loans on Tuesday or Wednesday.",
-                     "मंगलवार को ऋणमोचन मंगल स्तोत्र का पाठ करें; मंगलवार को कर्ज़ की कुछ राशि अवश्य चुकाएँ, और मंगलवार / बुधवार को नया कर्ज़ न लें।"))
     return dict(outlook=outlook, yrs=round((end - NOW).days / 365.25), T=T, main=main, verdict=verdict, score=score, astro=astro, wins=top, caution=caution[:1], num=num, ng=ng, rem=rem, rp=rp)
 
 DIG_ = {"exalted": ("exalted", "उच्च राशि"), "debilitated": ("debilitated", "नीच राशि"), "moolatrikona": ("moolatrikona", "मूलत्रिकोण"), "own": ("own sign", "स्वराशि"),
@@ -397,10 +395,13 @@ def qa_card(i, q):
     qt = esc(t(q["q"], q.get("q_hi") or q["q"]))
     ans = q.get("answer_" + LANG) or summary(a, q)
     note = q.get("note_" + LANG)
+    if q.get("verdict"): a["verdict"] = q["verdict"]
     rows = []
     for w in a["wins"]:
         s, why = window_txt(w); rows.append([DOT["G"] + " " + s, why])
-    for r in a["caution"]:
+    if q.get("windows"):  # hand-checked timing rows replace the auto ones
+        rows = [[DOT[w.get("tone", "G")] + " " + t(w["when_en"], w["when_hi"]), t(w["why_en"], w["why_hi"])] for w in q["windows"]]
+    for r in ([] if q.get("windows") else a["caution"]):
         rows.append([DOT["R"] + f" {MY(r['start'])} – {MY(r['end'])}", t(f"{P(r['ad'])}–{P(r['pd'])}: go slow, avoid big commitments", f"{P(r['ad'])}–{P(r['pd'])}: धीरे चलें, बड़े निर्णय टालें")])
     timing = table(rows, [t("When", "कब"), t("Why", "क्यों")]) if rows else ""
     li = lambda xs: "<ul>" + "".join(f"<li>{DOT[tn]}{tx}</li>" for tn, tx in xs) + "</ul>"
@@ -410,7 +411,7 @@ def qa_card(i, q):
 <div class="grid2"><div><h4>{t("Astrology", "ज्योतिष")}</h4>{li(a["astro"])}</div><div><h4>{t("Numerology", "अंकशास्त्र")}</h4>{li(a["num"])}</div></div>
 <h4>{q.get("timing_" + LANG) or t("Timing", "समय")}</h4>{timing}
 <h4>{t("Year-by-year outlook for this question", "इस प्रश्न हेतु वर्षवार दृष्टि")}</h4>{outlook_tbl(a)}
-<h4>{t("Remedy", "उपाय")}</h4><ul>{"".join(f"<li>✦ {r}</li>" for r in a["rem"])}</ul>
+<h4>{t("Remedy", "उपाय")}</h4><ul>{"".join(f"<li>✦ {r}</li>" for r in (q.get("remedy_" + LANG) or []) + a["rem"])}</ul>
 </div></div>'''
 
 import subprocess, tempfile
@@ -427,8 +428,18 @@ def measure(cards):
     os.unlink(f.name)
     return [float(x) for x in re.search(r'data-h="([^"]+)"', dom).group(1).split(",")]
 cards = [qa_card(j, q) for j, q in enumerate(Qs)]
+# closing card: one plan for the whole client, so nobody has to do every question's remedy at once
+_, U = plan_html(E, NOW, t, table, MY, DT, QF.get("concern") or CL.get("concern") or Qs[0]["_topic"], bool(CL.get("child")) or (NOW - bd).days // 365 < 12)
+cards.append(f'''<div class="qa"><div class="qh"><span class="qn">✦</span><span class="qt">{t("Your personal upay plan – start with this", "आपकी व्यक्तिगत उपाय योजना – यहीं से शुरू करें")}</span></div><div class="in">
+<h4>{t("Your situation now", "आपकी अभी की स्थिति")}</h4>{U["now"]}<p>{U["why"]}</p>
+<h4>{t("Your upay for the next 40 days", "अगले 40 दिन के आपके उपाय")}</h4>{U["plan"]}
+<h4>{t("Check your progress", "अपनी प्रगति देखें")}</h4>{U["track"]}<p class="note">{U["note"]}</p></div></div>''')
 heights = measure(cards)
 AVAIL = 252  # body height 257mm minus a small safety margin
+# a card taller than the page would hide the footer, so shrink it slightly to fit
+for j, h in enumerate(heights):
+    if h > AVAIL:
+        cards[j] = cards[j].replace('<div class="qa"', f'<div class="qa" style="zoom:{(AVAIL - 6) / h:.3f}"', 1); heights[j] = AVAIL - 2
 cur, used = [], 0
 for card, h in zip(cards, heights):
     if cur and used + h > AVAIL:

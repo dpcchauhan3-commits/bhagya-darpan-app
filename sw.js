@@ -1,6 +1,6 @@
 // Caches the app, engine and fonts so the app opens fast and works with weak internet.
 // Client details and reports are never cached (they only exist in the page's memory).
-const C = "bd-phone-v3";
+const C = "bd-phone-v4";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {

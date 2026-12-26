@@ -175,7 +175,7 @@ facts = {
     "moolank": moolank, "bhagyank": bhagyank, "kua": kua, "name_number": f"{tot}/{root}", "name_planet": P(B["NUM_PLANET"][root]),
     "lucky": lucky, "avoid": avoid, "nature": plain(t(*NUM_TRAIT[moolank])), "path": plain(t(*NUM_TRAIT[bhagyank])),
     "strengths": [plain(x) for x in B["strengths"]], "challenges": [plain(x) for x in B["chal"]],
-    "remedy": plain(B["rem3"][1]), "mantra_planet": P(md_now), "mantra": B["MANTRA"][md_now],
+    "remedy": plain(B["rem3"][1]), "mantra_planet": P(B["u0"]), "mantra": B["umantra"],
     "gem_planet": P(gem["p"]), "gem_ok": bool(gem["ok"]) and not child,
     "missing": list(B.get("missing_nums", [])),
     "personal_years": {str(y): B["py"](y) for y in (2027, 2028, 2029)},

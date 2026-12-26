@@ -74,3 +74,4 @@ table.road .why { color: #7a6a9a; font-size: 7.6pt; }
 .bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a24a, #2a1a5e); border-radius: 1mm; }
 table.sav td { text-align: center; font-size: 8pt; padding: .8mm .5mm; }
 table.sav td.svh { background: #e3f1df; } table.sav td.svl { background: #f8e0dc; }
+.upay { zoom: 0.93; } .upay .kv td:first-child, .qa .kv td:first-child { width: 26%; }
