@@ -6,6 +6,7 @@ from engine.astro import Chart, vargas, PLANETS, transit_signs, nakshatra
 from engine.engine import Engine, rel
 from engine.rules_data import *
 from engine.knowledge import *
+from engine.upay import NAAM, plan_html
 
 CL = json.load(open(sys.argv[1])); LANG = sys.argv[2]
 LOGO = "/mnt/project-files/logo/final_seal_loshu/"
@@ -53,14 +54,18 @@ def vchart(name):
 
 CSS = open("/tmp/bd/style.css").read()
 pages = []; pn = [0]
-def page(body, cls="", header=True):
-    pn[0] += 1
+def page(body, cls="", header=True, cont=False):
+    """cont=True adds a continuation page ("19A") so later page numbers and page references stay the same."""
+    if not cont: pn[0] += 1
     hd = ""
     if header:
         hd = (f'<div class="hdr"><img src="file://{LOGO}D_seal_loshu_icon_transparent.png"><span>{t("Bhagya Darpan","भाग्य दर्पण")}</span>'
               f'<span class="hr">{NAME} · {DOB_TXT}</span></div>'
-              f'<div class="ftr"><span>astronumerologybydhruv · Dhruv Chaauhan · 8487045673</span><span>{pn[0]}</span></div>')
+              f'<div class="ftr"><span>astronumerologybydhruv · Dhruv Chaauhan · 8487045673</span><span>{pn[0]}{"A" if cont else ""}</span></div>')
     pages.append(f'<section class="page {cls}">{hd}<div class="body">{body}</div></section>')
+def fit(html, rows, room):
+    """Shrink a page's content slightly when its longest table has more rows than the page has room for."""
+    return f'<div style="zoom:{max(0.8, room / rows):.3f}">{html}</div>' if rows > room else html
 def h1(en, hi, sub_en="", sub_hi=""):
     sub = t(sub_en, sub_hi)
     return f'<h1>{t(en,hi)}</h1>' + (f'<div class="sub">{sub}</div>' if sub else '')
@@ -182,7 +187,7 @@ CONTENTS = [("3", ("Your life at a glance", "एक नज़र में आ�
  ("10", ("Sports, Talent & Future Fields", "खेल, प्रतिभा एवं भविष्य के क्षेत्र") if child else ("Wealth & Debt-Free Plan", "धन एवं ऋण-मुक्ति योजना")), ("11", ("Health & Lifestyle Guide", "स्वास्थ्य एवं जीवनशैली")),
  ("12–14", ("Chaldean Numerology & Lo Shu Grid", "कैल्डियन अंकशास्त्र एवं लो-शू ग्रिड")), ("15–16", ("Gemstones, Rudraksha, Mantras & Pooja", "रत्न, रुद्राक्ष, मंत्र एवं पूजा")),
  ("17", ("Lal Kitab Remedies", "लाल किताब उपाय")), ("18", ("Vastu Guide", "वास्तु मार्गदर्शिका")), ("19", ("2027–2029 Life Roadmap", "2027–2029 जीवन रोडमैप")),
- ("20", ("Success Planner & Journal", "सफलता प्लानर एवं जर्नल"))]
+ ("20", ("Success Planner & Journal", "सफलता प्लानर एवं जर्नल")), ("21", ("Your Personal Upay Plan", "आपकी व्यक्तिगत उपाय योजना"))]
 contents = table([[n, t(*c_)] for n, c_ in CONTENTS], head=[t("Page", "पृष्ठ"), t("Chapter", "अध्याय")])
 how = t("<p>Every statement shows its reason from your chart or numbers. Calculations use Lahiri ayanamsa and are exact; interpretations are traditional guidance (BPHS, Phaladeepika, Saravali, Jataka Parijata, KP, Lal Kitab, Cheiro), not guarantees. <b>Green</b> = favourable, <b>amber</b> = mixed, <b>red</b> = take care.</p>",
         "<p>हर कथन आपकी कुंडली या अंकों के कारण के साथ है। गणना लाहिरी अयनांश से सटीक है; फलादेश पारंपरिक मार्गदर्शन है (बृहत् पाराशर, फलदीपिका, सारावली, जातक पारिजात, KP, लाल किताब, कीरो), गारंटी नहीं। <b>हरा</b> = शुभ, <b>पीला</b> = मिश्रित, <b>लाल</b> = सावधानी।</p>")
@@ -217,10 +222,11 @@ g0 = gems[0]
 if child: rem3.append(t(f"<b>No gemstone at age {age}.</b> Classical texts give no rule for children; stones are reviewed at 12–14. Use mantra and colour of Lagna lord {PNAME[E.lord[1]][0]} instead (page 15).", f"<b>{age} वर्ष की आयु में कोई रत्न नहीं।</b> शास्त्रों में बच्चों हेतु रत्न नियम नहीं; 12–14 वर्ष पर समीक्षा। तब तक लग्नेश {PNAME[E.lord[1]][1]} का मंत्र व रंग (पृष्ठ 15)।"))
 else: rem3.append(t(f"<b>{GEM[g0['p']][0]}</b> for Lagna lord {PNAME[g0['p']][0]} – " + ("passes the D1/D9 check (page 15)." if g0["ok"] else "not advised now; use its mantra instead (page 15)."),
               f"<b>{GEM[g0['p']][1]}</b> लग्नेश {PNAME[g0['p']][1]} हेतु – " + ("D1/D9 जाँच में उत्तीर्ण (पृष्ठ 15)।" if g0["ok"] else "अभी नहीं; इसके स्थान पर मंत्र (पृष्ठ 15)।")))
-if child: rem3.append(t(f"<b>{PNAME[md_now][0]} mantra</b> {MANTRA[md_now]} – 11 times daily with a parent (parents may do 108) through the {PNAME[md_now][0]} period; {DAY[md_now][0]}: donate {DONATE[md_now][0]} with his own hands.",
-              f"<b>{PNAME[md_now][1]} मंत्र</b> {MANTRA[md_now]} – माता-पिता के साथ प्रतिदिन 11 बार (माता-पिता 108 बार) {PNAME[md_now][1]} दशा में; {DAY[md_now][1]} को उसके हाथों {DONATE[md_now][1]} का दान।"))
-else: rem3.append(t(f"<b>{PNAME[md_now][0]} mantra</b> {MANTRA[md_now]} – 108 times daily through the {PNAME[md_now][0]} period, on {DAY[md_now][0]}s with donation of {DONATE[md_now][0]}.",
-              f"<b>{PNAME[md_now][1]} मंत्र</b> {MANTRA[md_now]} – {PNAME[md_now][1]} दशा में प्रतिदिन 108 बार, {DAY[md_now][1]} को {DONATE[md_now][1]} का दान।"))
+# the one mantra to do daily is the personal plan's mantra (page 21), so the report never gives two daily mantras
+UP, U = plan_html(E, NOW, t, table, MY, D, CL.get("concern"), child)
+u0, umantra, uname = UP["top"], UP["mantra"], UP["deity"]
+rem3.append(t(f"<b>{uname[0]} mantra</b> {umantra} – " + ("11 times daily with a parent" if child else "108 times daily") + f" for 40 days, to support {PNAME[u0][0]}; {DAY[u0][0]}: donate {DONATE[u0][0]} (page 21).",
+              f"<b>{uname[1]} मंत्र</b> {umantra} – 40 दिन " + ("माता-पिता के साथ रोज़ 11 बार" if child else "रोज़ 108 बार") + f", {PNAME[u0][1]} के सहारे हेतु; {DAY[u0][1]} को {DONATE[u0][1]} का दान (पृष्ठ 21)।"))
 lk0 = lk_list(1)[0]
 rem3.append(t(f"<b>Lal Kitab ({PNAME[lk0['p']][0]} in {lk0['h']}):</b> {lk0['upay'][0]} (page 17)", f"<b>लाल किताब ({PNAME[lk0['p']][1]} {lk0['h']}वें):</b> {lk0['upay'][1]} (पृष्ठ 17)"))
 keyd = []
@@ -293,18 +299,19 @@ def period_text(p):
     return t(f"<p>{PNAME[p][0]} {rules}sits in the {H(h)} house in {SIGNS[c.sign[p]-1][0]} ({DIG[E.dignity(p)][0] if p not in ('Ra','Ke') else 'node'}); it is {fn[0]} for your Lagna. Its period activates: {topics}.</p>",
              f"<p>{PNAME[p][1]} {rules}{c.house[p]}वें भाव में {SIGNS[c.sign[p]-1][1]} राशि में है ({DIG[E.dignity(p)][1] if p not in ('Ra','Ke') else 'छाया ग्रह'}); आपके लग्न हेतु {fn[1]}। इसकी दशा सक्रिय करती है: {topics_hi}।</p>")
 nxt = [a for a in mds if a[1] > NOW][0]
+pdt = pd_table(NOW, dt.datetime(2030, 1, 1))
 page(h1("Complete Dasha Timeline", "सम्पूर्ण दशा क्रम", "Chapter 1 · Vimshottari Mahadasha → Antardasha → Pratyantar, graded by rule", "अध्याय 1 · विंशोत्तरी महादशा → अंतर्दशा → प्रत्यंतर, नियम आधारित")
-     + f'<div class="grid2"><div>{mdt}'
+     + fit(f'<div class="grid2"><div>{mdt}'
      + box(t(f"{PNAME[md_now][0]} Mahadasha (now)", f"{PNAME[md_now][1]} महादशा (वर्तमान)"), period_text(md_now))
      + box(t(f"Next: {PNAME[nxt[0]][0]} Mahadasha from {D(nxt[1])}", f"अगली: {PNAME[nxt[0]][1]} महादशा {D(nxt[1])} से"), period_text(nxt[0]), "ind")
-     + f'</div><div>{pd_table(NOW, dt.datetime(2030, 1, 1))}<p class="note">{t("Grade = sub-period lord judged from the antardasha lord and the Moon (BPHS, Raman) + Jupiter/Saturn transits and Ashtakavarga.", "ग्रेड = उप-दशा स्वामी की अंतर्दशा स्वामी व चंद्र से स्थिति (बृ.पा.हो., रमन) + गुरु/शनि गोचर व अष्टकवर्ग।")}</p></div></div>')
+     + f'</div><div>{pdt}<p class="note">{t("Grade = sub-period lord judged from the antardasha lord and the Moon (BPHS, Raman) + Jupiter/Saturn transits and Ashtakavarga.", "ग्रेड = उप-दशा स्वामी की अंतर्दशा स्वामी व चंद्र से स्थिति (बृ.पा.हो., रमन) + गुरु/शनि गोचर व अष्टकवर्ग।")}</p></div></div>', pdt.count('<tr>'), 33))
 
 # ================= Page 8: classical deep analysis =================
 page(h1("Classical Deep Analysis", "शास्त्रीय गहन विश्लेषण", "Chapter 1 · House lords (BPHS) · KP event promise · Ashtakavarga strength", "अध्याय 1 · भावेश फल · KP घटना-वादा · अष्टकवर्ग बल")
-     + bhavesh_table()
+     + '<div style="zoom:0.97">' + bhavesh_table()
      + '<div class="grid2"><div>' + box(t("KP: is the event promised?", "KP: क्या घटना का वादा है?"), kp_table())
      + '</div><div>' + box(t("Planet strength & role", "ग्रह बल एवं भूमिका"), strength_table() + sav_strip()
-     + f'<p class="note">{t("SAV avg 28: 30+ strong, under 25 needs support.", "SAV औसत 28: 30+ बलवान, 25 से कम को सहारा।")}</p>') + '</div></div>')
+     + f'<p class="note">{t("SAV avg 28: 30+ strong, under 25 needs support.", "SAV औसत 28: 30+ बलवान, 25 से कम को सहारा।")}</p>') + '</div></div></div>')
 
 # ================= Page 9: career / education =================
 kp_res = {r["key"]: r for r in E.kp()[0]}
@@ -327,7 +334,7 @@ if student:
         t(f"Mercury {st_me}/10 (logic, maths) · Jupiter {st_ju}/10 (understanding, higher study).", f"बुध {st_me}/10 (तर्क, गणित) · गुरु {st_ju}/10 (समझ, उच्च शिक्षा)।"),
         t("Study tip: hardest subject in the morning on " + DAY[E.lord[5]][0] + "s; Saraswati vandana before study; " + CRYSTAL[3][0] + " on the desk.",
           "अध्ययन सुझाव: कठिन विषय सुबह, " + DAY[E.lord[5]][1] + " विशेष; पढ़ाई से पहले सरस्वती वंदना; मेज़ पर " + CRYSTAL[3][1] + "।")]))
-page(h1("Career & Education Blueprint" if LANG == "en" and student else "Career Success Blueprint" if LANG == "en" else "करियर एवं शिक्षा ब्लूप्रिंट" if student else "करियर सफलता ब्लूप्रिंट", "",
+page(h1("Career & Education Blueprint" if LANG == "en" and student else "Career Success Blueprint" if LANG == "en" else "", "करियर एवं शिक्षा ब्लूप्रिंट" if student else "करियर सफलता ब्लूप्रिंट",
         f"Chapter 3 · 10th house {SIGNS[c.house_sign(10)-1][0]} · 10th lord {PNAME[E.lord[10]][0]} in {c.house[E.lord[10]]}", f"अध्याय 3 · दशम भाव {SIGNS[c.house_sign(10)-1][1]} · दशमेश {PNAME[E.lord[10]][1]} {c.house[E.lord[10]]}वें में")
      + '<div class="grid2"><div>' + box(t("What your chart says", "आपकी कुंडली क्या कहती है"), ul(cpts)) + box(t("Best-fit fields", "उपयुक्त क्षेत्र"), pills + f"<p style='margin-top:2mm'><b>{t('Job vs business', 'नौकरी बनाम व्यवसाय')}:</b> {verdict}</p>") + edu
      + '</div><div>' + table(cwin, head=["", t("Window", "अवधि"), t("Period", "दशा")], cls="tight")
@@ -464,12 +471,12 @@ page(h1("Gemstones, Rudraksha & Bracelets", "रत्न, रुद्राक
 
 # ================= Page 16: mantras & pooja =================
 mp_ = list(dict.fromkeys([E.lord[1], md_now, ad_now, weak] + [y_p for y_p in []]))
-mrows = [[P(p), MANTRA[p], (t(f"11 (child) · parent {JAPA[p]:,}", f"11 (बालक) · माता-पिता {JAPA[p]:,}") if child else f"108 · {JAPA[p]:,}"), t(*DAY[p]), t(*DONATE[p])] for p in mp_]
+mrows = [[P(p), f'<b>{NAAM[p]}</b>', MANTRA[p], (t(f"11 (child) · parent {JAPA[p]:,}", f"11 (बालक) · माता-पिता {JAPA[p]:,}") if child else f"108 · {JAPA[p]:,}"), t(*DAY[p]), t(*DONATE[p])] for p in mp_]
 week = [[t(*DAY[p]), t(*DEITY[p])] for p in ["Su", "Mo", "Ma", "Me", "Ju", "Ve", "Sa"]]
 page(h1("Mantras, Daily Remedies & Pooja Calendar", "मंत्र, दैनिक उपाय एवं पूजा कैलेंडर", "Chapter 8 · For your Lagna lord, running dasha and weakest planet", "अध्याय 8 · लग्नेश, चल रही दशा और कमज़ोर ग्रह हेतु")
-     + table(mrows, head=[t("Planet", "ग्रह"), t("Beej mantra", "बीज मंत्र"), t("Daily · full japa", "दैनिक · पूर्ण जप"), t("Day", "वार"), t("Donate", "दान")], cls="tight")
+     + table(mrows, head=[t("Planet", "ग्रह"), t("Naam mantra (for everyone)", "नाम मंत्र (सबके लिए)"), t("Beej mantra (after guru diksha)", "बीज मंत्र (गुरु दीक्षा के बाद)"), t("Daily · full japa", "दैनिक · पूर्ण जप"), t("Day", "वार"), t("Donate", "दान")], cls="tight")
      + '<div class="grid2">' + box(t("Weekly pooja", "साप्ताहिक पूजा"), table(week, cls="tight"))
-     + '<div>' + box(t("Daily", "दैनिक"), ul([t("Surya arghya at sunrise + Gayatri mantra 11 times.", "सूर्योदय पर अर्घ्य + 11 बार गायत्री मंत्र।"), t(f"{PNAME[md_now][0]} mantra 108 times (running Mahadasha).", f"{PNAME[md_now][1]} मंत्र 108 बार (चल रही महादशा)।"),
+     + '<div>' + box(t("Daily", "दैनिक"), ul([t("Surya arghya at sunrise + Gayatri mantra 11 times.", "सूर्योदय पर अर्घ्य + 11 बार गायत्री मंत्र।"), t(f"{umantra} {11 if child else 108} times (your plan, page 21).", f"{umantra} {11 if child else 108} बार (आपकी योजना, पृष्ठ 21)।"),
         t("Light a ghee lamp in the North-East in the evening.", "संध्या को ईशान में घी का दीपक।")]))
      + box(t("Monthly & yearly", "मासिक एवं वार्षिक"), ul([t("Purnima: Satyanarayan katha or Lakshmi pooja.", "पूर्णिमा: सत्यनारायण कथा या लक्ष्मी पूजा।"), t("Amavasya: food for ancestors (pitru tarpan), feed crows.", "अमावस्या: पितृ तर्पण, कौवों को भोजन।"),
         t("Sankashti Chaturthi: Ganesha pooja.", "संकष्टी चतुर्थी: गणेश पूजा।"), t("Birthday: donate to 11 needy people; Navratri: Durga saptashati path.", "जन्मदिन: 11 ज़रूरतमंदों को दान; नवरात्रि: दुर्गा सप्तशती पाठ।")]), "ind") + '</div></div>')
@@ -494,10 +501,20 @@ page(h1("Vastu Master Guide", "वास्तु मार्गदर्शि
         t("No broken clocks, mirrors or stopped electronics.", "टूटी घड़ी, दर्पण या बंद उपकरण नहीं।"), t("Salt water mop once a week.", "सप्ताह में एक बार नमक-पानी से पोंछा।")]), "ind") + '</div></div>')
 
 # ================= Page 19: roadmap =================
-page(h1("2027–2029 Life Roadmap", "2027–2029 जीवन रोडमैप", "Chapter 9 · Dasha promise + transit trigger, period by period", "अध्याय 9 · दशा का वादा + गोचर का संकेत, अवधि-दर-अवधि")
-     + roadmap_table(dt.datetime(2027, 1, 1), dt.datetime(2030, 1, 1))
+road = roadmap_table(dt.datetime(2027, 1, 1), dt.datetime(2030, 1, 1))
+r_open, *r_rows = road.replace("</table>", "").split("<tr>")
+# short dashas give up to 45 rows: a page holds 22, the rest go to page 19A
+r_part = lambda a, b: r_open + "".join("<tr>" + x for x in [r_rows[0]] + r_rows[a:b]) + "</table>"
+r_n = len(r_rows) - 1
+r_h = lambda more: h1("2027–2029 Life Roadmap" + (" (continued)" if more else ""), "2027–2029 जीवन रोडमैप" + (" (जारी)" if more else ""),
+        "Chapter 9 · Dasha promise + transit trigger, period by period", "अध्याय 9 · दशा का वादा + गोचर का संकेत, अवधि-दर-अवधि")
+if r_n > 21:
+    r_half = min(22, (r_n + 5) // 2)
+    page(r_h(False) + r_part(1, r_half + 1) + f'<p class="note">{t("Continued on page 19A.", "पृष्ठ 19A पर जारी।")}</p>')
+page(r_h(r_n > 21) + fit(r_part(r_half + 1 if r_n > 21 else 1, None)
      + '<div class="grid3">' + "".join(box(t(f"{y} · Personal Year {py(y)}", f"{y} · व्यक्तिगत वर्ष {py(y)}"), f"<p>{t(*PY_MEANING[py(y)])}</p>") for y in (2027, 2028, 2029)) + '</div>'
-     + f'<p class="note">{G} {t("Favourable","शुभ")} &nbsp; {A} {t("Mixed","मिश्रित")} &nbsp; {R} {t("Take care","सावधानी")} · {t("Transits are sidereal (Lahiri).","गोचर निरयन (लाहिरी)।")}</p>')
+     + f'<p class="note">{G} {t("Favourable","शुभ")} &nbsp; {A} {t("Mixed","मिश्रित")} &nbsp; {R} {t("Take care","सावधानी")} · {t("Transits are sidereal (Lahiri).","गोचर निरयन (लाहिरी)।")}</p>',
+     1 if r_n > 21 else r_n, 18), cont=r_n > 21)
 
 # ================= Page 20: planner =================
 days21 = "<tr>" + "".join(f"<td style='text-align:center;font-size:8pt;color:#a8812a'>{i}</td>" for i in range(1, 22)) + "</tr><tr>" + "<td></td>" * 21 + "</tr>"
@@ -506,10 +523,18 @@ page(h1("Success Planner & Manifestation Journal", "सफलता प्ला
      + box(t(f"Affirmations for Moolank {moolank}", f"मूलांक {moolank} हेतु प्रतिज्ञान"), ul([t("I grow every day in wisdom, health and prosperity.", "मैं हर दिन ज्ञान, स्वास्थ्य और समृद्धि में बढ़ रहा/रही हूँ।"),
         t("I complete what I begin.", "मैं जो शुरू करता/करती हूँ, उसे पूरा करता/करती हूँ।"), t("Divine guidance opens the right doors for me.", "ईश्वरीय मार्गदर्शन मेरे लिए सही द्वार खोलता है।")]), "ind") + '</div>'
      + box(t("21-day sankalp tracker – tick each day", "21-दिवसीय संकल्प ट्रैकर – हर दिन ✓ करें"), f'<table class="tracker">{days21}</table>')
-     + '<div class="grid2">' + box(t("Remedy tracker", "उपाय ट्रैकर"), table([[t(f"{PNAME[md_now][0]} mantra 108", f"{PNAME[md_now][1]} मंत्र 108"), ""], [t("Surya arghya", "सूर्य अर्घ्य"), ""], [t("Lal Kitab upay (day __ / 43)", "लाल किताब उपाय (दिन __ / 43)"), ""], [t("Savings this month", "इस माह बचत"), ""]], cls="tracker"))
+     + '<div class="grid2">' + box(t("Remedy tracker", "उपाय ट्रैकर"), table([[f"{umantra} × {11 if child else 108}", ""], [t("Surya arghya", "सूर्य अर्घ्य"), ""], [t("Lal Kitab upay (day __ / 43)", "लाल किताब उपाय (दिन __ / 43)"), ""], [t("Savings this month", "इस माह बचत"), ""]], cls="tracker"))
      + box(t("This week I am grateful for…", "इस सप्ताह मैं आभारी हूँ…"), '<div class="lines"><div></div><div></div><div></div></div>') + '</div>')
 
-# ================= Page 21: back cover =================
+# ================= Page 21: personal upay plan (planet positions + present dasha/transit + concern) =================
+page(h1("Your Personal Upay Plan", "आपकी व्यक्तिगत उपाय योजना", "Chosen from your planets, the running dasha, today's Saturn and your present concern", "आपके ग्रह, चल रही दशा, आज के शनि और अभी की चिंता के अनुसार")
+     + '<div class="upay">' + box(t("Your situation now", "आपकी अभी की स्थिति"), U["now"] + f'<p>{U["why"]}</p>')
+     + box(t("Your upay for the next 40 days", "अगले 40 दिन के आपके उपाय"), U["plan"])
+     + box(t("40-day tracker – tick each day", "40 दिन का ट्रैकर – हर दिन ✓ करें"), U["grid"] + U["track"])
+     + box(t("When the dasha changes, change the mantra", "दशा बदले तो मंत्र बदलें"), U["future"] + f'<p>{U["nxt"]}</p>')
+     + f'<p class="note">{U["note"]}</p></div>')
+
+# ================= Page 22: back cover =================
 pages.append(f'''<section class="page back">
 <div class="top"><img src="file://{LOGO}D_seal_loshu_full_transparent.png"></div>
 <div class="bot"><h2>{t("Daily remedies & updates from Divine Aura","डिवाइन ऑरा से दैनिक उपाय और अपडेट")}</h2>

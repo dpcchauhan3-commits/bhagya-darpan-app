@@ -20,8 +20,14 @@ const QUESTIONS = [
 const OCC = [["student", "Student", "विद्यार्थी"], ["job", "Salaried job", "नौकरी"], ["business", "Business", "व्यवसाय"],
   ["trader", "Stock market / forex trading", "शेयर बाज़ार / फ़ॉरेक्स ट्रेडिंग"], ["homemaker", "Homemaker", "गृहिणी"],
   ["professional", "Self-employed professional", "स्व-रोज़गार पेशेवर"], ["retired", "Retired", "सेवानिवृत्त"], ["other", "", ""]];
+// Present concern: with the birth chart and running dasha it decides the personal upay plan (keys match CONCERN in engine/upay.py)
+const CONCERNS = [["", "Not sure – choose from my chart", "पता नहीं – कुंडली से चुनें"], ["health", "Health", "स्वास्थ्य"], ["stress", "Stress or sleep", "तनाव या नींद"],
+  ["debt", "Loans or debt", "कर्ज़ या लोन"], ["wealth", "Money and savings", "धन व बचत"], ["career", "Job and career", "नौकरी व करियर"], ["business", "Business", "व्यवसाय"],
+  ["marriage", "Getting married", "विवाह"], ["married_life", "Married life and family peace", "वैवाहिक जीवन व पारिवारिक शांति"], ["children", "Having a child", "संतान"],
+  ["education", "Studies and exams", "पढ़ाई व परीक्षा"], ["property", "House, land or vehicle", "मकान, ज़मीन या वाहन"], ["legal", "Dispute or court case", "विवाद या कोर्ट केस"],
+  ["foreign", "Going abroad", "विदेश यात्रा"], ["digital", "YouTube or online work", "यूट्यूब या ऑनलाइन काम"]];
 const ENGINE_FILES = ["build_client.py", "pages.py", "child_pages.py", "trade_block.py", "qa_build.py", "style.css", "vargas.json",
-  "engine/__init__.py", "engine/astro.py", "engine/engine.py", "engine/knowledge.py", "engine/report_blocks.py", "engine/rules_data.py"];
+  "engine/__init__.py", "engine/astro.py", "engine/engine.py", "engine/knowledge.py", "engine/report_blocks.py", "engine/rules_data.py", "engine/upay.py"];
 const FONT_CSS = `@font-face{font-family:"Source Sans 3";src:url(${BASE}fonts/SourceSans3.ttf);font-weight:200 900}
 @font-face{font-family:"Cormorant Garamond";src:url(${BASE}fonts/CormorantGaramond.ttf);font-weight:300 700}
 @font-face{font-family:"Noto Serif Devanagari";src:url(${BASE}fonts/NotoSerifDevanagari.ttf);font-weight:100 900}`;
@@ -30,7 +36,7 @@ const T = {
  hi: { title:"भाग्य दर्पण", tag:"आपकी ज्योतिष-अंकशास्त्र रिपोर्ट, एक क्लिक में", install:"📲 ऐप इंस्टॉल करें",
    s1:"1. जन्म विवरण", name:"पूरा नाम (अंग्रेज़ी में)", namehi:"नाम हिंदी में", opt:"(वैकल्पिक)", gender:"लिंग", male:"पुरुष", female:"महिला",
    dob:"जन्म तिथि", tob:"जन्म समय", timenote:"सटीक जन्म समय से लग्न सही आता है; जन्म प्रमाणपत्र या परिवार से पुष्टि करें।",
-   pob:"जन्म स्थान (शहर/गाँव लिखें)", manual:"स्थान नहीं मिल रहा? अक्षांश-देशांतर स्वयं लिखें", mobile:"मोबाइल नंबर", occ:"व्यवसाय",
+   pob:"जन्म स्थान (शहर/गाँव लिखें)", manual:"स्थान नहीं मिल रहा? अक्षांश-देशांतर स्वयं लिखें", mobile:"मोबाइल नंबर", occ:"व्यवसाय", concern:"अभी की मुख्य चिंता", concernnote:"उपाय आपके ग्रह, चल रही दशा और इसी चिंता के अनुसार चुने जाते हैं।",
    remember:"मेरा विवरण इसी फ़ोन में याद रखें", s2:"2. रिपोर्ट चुनें", bd:"भाग्य दर्पण (पूरी रिपोर्ट)", qa:"प्रश्न उत्तर",
    repnote:"भाग्य दर्पण = लगभग 20 पृष्ठ की पूरी ज्योतिष-अंकशास्त्र पुस्तक। प्रश्न उत्तर = आपके चुने 4 प्रश्नों के उत्तर, समय-काल और उपाय सहित।",
    pickq:"अधिकतम 4 प्रश्न चुनें", replang:"रिपोर्ट की भाषा", code:"अनलॉक कोड",
@@ -44,7 +50,7 @@ const T = {
  en: { title:"Bhagya Darpan", tag:"Your astro-numerology report in one click", install:"📲 Install app",
    s1:"1. Birth details", name:"Full name", namehi:"Name in Hindi", opt:"(optional)", gender:"Gender", male:"Male", female:"Female",
    dob:"Date of birth", tob:"Time of birth", timenote:"An exact birth time gives the correct Lagna; check the birth certificate or with family.",
-   pob:"Place of birth (type city / village)", manual:"Place not found? Enter latitude and longitude", mobile:"Mobile number", occ:"Occupation",
+   pob:"Place of birth (type city / village)", manual:"Place not found? Enter latitude and longitude", mobile:"Mobile number", occ:"Occupation", concern:"Main concern right now", concernnote:"Your remedies are chosen from your planets, running dasha and this concern.",
    remember:"Remember my details on this phone", s2:"2. Choose report", bd:"Bhagya Darpan (full report)", qa:"Prashna Uttar (Q&A)",
    repnote:"Bhagya Darpan = a ~20-page astrology and numerology book. Prashna Uttar = answers to up to 4 questions you pick, with timing and remedies.",
    pickq:"Pick up to 4 questions", replang:"Report language", code:"Unlock code",
@@ -73,6 +79,9 @@ function renderOcc() {
   const cur = $("occupation").value || "other";
   $("occupation").innerHTML = OCC.map(o => `<option value="${o[0]}">${(L === "en" ? o[1] : o[2]) || (L === "en" ? "Other" : "अन्य")}</option>`).join("");
   $("occupation").value = cur;
+  const con = $("concern").value;
+  $("concern").innerHTML = CONCERNS.map(o => `<option value="${o[0]}">${L === "en" ? o[1] : o[2]}</option>`).join("");
+  $("concern").value = con;
 }
 function renderQs() {
   const sel = new Set([...document.querySelectorAll("#qs input:checked")].map(i => i.value));
@@ -292,7 +301,7 @@ $("f").onsubmit = async (ev) => {
   const cl = { name, name_hi: $("name_hi").value.trim() || name, date: $("date").value, time: $("time").value,
     tz: tzHours(PLACE.timezone, $("date").value, $("time").value), lat: PLACE.lat, lon: PLACE.lon,
     place: PLACE.place, place_hi: PLACE.place_hi || PLACE.place, gender: document.querySelector("input[name=gender]:checked").value,
-    mobile: mobile10(), name_num: name, report_date: today, ...(occ[1] ? { occupation: occ[1], occupation_hi: occ[2] } : {}), ...(age < 12 ? { child: true } : {}) };
+    mobile: mobile10(), name_num: name, report_date: today, ...(occ[1] ? { occupation: occ[1], occupation_hi: occ[2] } : {}), ...($("concern").value ? { concern: $("concern").value } : {}), ...(age < 12 ? { child: true } : {}) };
   const qlist = QUESTIONS.filter(q => qs.includes(q.id)).slice(0, 4).map(q => ({ q: q.en, q_hi: q.hi, topic: q.topic, ...(["marriage", "children"].includes(q.id) ? { years: 7 } : {}) }));
   window.bdLead && bdLead({ source: "report", name, mobile: cl.mobile, dob: cl.date, time: cl.time, place: cl.place, gender: cl.gender,
     kind: kindKey(), message: qlist.map(q => q.q).join(" | ") });
